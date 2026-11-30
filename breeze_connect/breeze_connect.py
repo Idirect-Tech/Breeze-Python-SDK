@@ -1915,15 +1915,16 @@ class ApificationBreeze():
             mapper_exchangecode_to_file = config.ISEC_NSE_CODE_MAP_FILE
             required_file = zip.open(mapper_exchangecode_to_file.get(lexchange_code))
             dataframe = pd.read_csv(required_file, sep=',', engine='python')
-            df2 = dataframe[(dataframe[' "ExchangeCode"'] == stock_code) | (dataframe[' "ShortName"'] == stock_code)]
+            dataframe.columns = [str(col).strip().strip('"').strip() for col in dataframe.columns]
+            df2 = dataframe[(dataframe['ExchangeCode'] == stock_code) | (dataframe['ShortName'] == stock_code)]
             if(len(df2)==0):
                 return self.validation_error_response(except_message.ISEC_NSE_STOCK_MAP_EXCEPTION.value)
-            requiredresult = df2[[' "ShortName"',' "ExchangeCode"','Token',' "CompanyName"']]
+            requiredresult = df2[['ShortName','ExchangeCode','Token','CompanyName']]
     
-            isec_stock = requiredresult[' "ShortName"'].to_string().split()[1]
+            isec_stock = requiredresult['ShortName'].to_string().split()[1]
             token = " ".join(requiredresult['Token'].to_string().split()[1:])
-            exchange = requiredresult[' "ExchangeCode"'].to_string()
-            compname = " ".join(requiredresult[' "CompanyName"'].to_string().split()[1:])
+            exchange = requiredresult['ExchangeCode'].to_string()
+            compname = " ".join(requiredresult['CompanyName'].to_string().split()[1:])
             if(" " in exchange):
                 exchange = " ".join(exchange.split()[1:])
 
